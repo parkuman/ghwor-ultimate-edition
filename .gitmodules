@@ -1,11 +1,13 @@
 [submodule "thirdparty/rexglue-sdk"]
 	path = thirdparty/rexglue-sdk
-	url = https://github.com/ElGuslml/rexglue-sdk
-	branch = main
+	url = https://github.com/parkuman/rexglue-sdk
+	branch = parker
 	ignore = dirty
 [submodule "native_x_renderer"]
 	path = native_x_renderer
-	url = https://github.com/ElGuslml/NativeXRenderer.git
+	url = https://github.com/parkuman/NativeXRenderer.git
+	branch = parker
 [submodule "recomp_launcher"]
 	path = recomp_launcher
-	url = https://github.com/ElGuslml/RecompLauncher.git
+	url = https://github.com/parkuman/RecompLauncher.git
+	branch = parker
