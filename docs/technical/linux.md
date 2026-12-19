@@ -12,6 +12,7 @@ Vulkan loader, and the audio libraries SDL loads (PulseAudio or PipeWire, ALSA).
 | Recompiling `default.xex` and linking `GHWoRRecomp` | Needs your own game files: not tried yet |
 | Rendering | The SDK's Xenos emulation on Vulkan by default (`native_x_renderer.enabled = false` without the launcher) |
 | NativeXRenderer on Linux | Built, not run yet: draws into the SDL window's X11 or Wayland surface. Try it with `--native_x_renderer=true` |
+| Importing your other GH games, your own songs | [`ghwor-import`](ghwor-import.md): the launcher's own importers from the command line |
 | The launcher's window (ISO install, DLC, options) | A Windows program: run it under Proton or Wine (it targets Proton and DXVK already) |
 | The launchers' shared profiles | Windows only: saves go to the SDK's own user folder |
 
