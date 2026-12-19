@@ -148,6 +148,59 @@ if(NOT WIN32)
             "$<$<COMPILE_LANGUAGE:CXX>:SHELL:-include ${CMAKE_CURRENT_SOURCE_DIR}/cmake/posix_crt_compat.h>")
     endforeach()
 endif()
+# ghwor-import (cli/ghwor-import): the launcher's importers of the other Guitar Hero games, from the command line, for
+# the platforms the launcher does not run on (docs/technical/ghwor-import.md).
+if(NOT WIN32)
+    set(_gh "${RECOMP_LAUNCHER_DIR}/guitar_hero")
+    add_executable(ghwor-import
+        cli/ghwor-import/main.cpp
+        "${RECOMP_LAUNCHER_DIR}/iso.cpp"
+        "${RECOMP_LAUNCHER_DIR}/zip.cpp"
+        "${_gh}/character_import.cpp"
+        "${_gh}/venue_import.cpp"
+        "${_gh}/venue_wt_anims.cpp"
+        "${_gh}/venue_wt_models.cpp"
+        "${_gh}/song_import.cpp"
+        "${_gh}/highway_import.cpp"
+        "${_gh}/gh_formats.cpp"
+        "${_gh}/gh_models.cpp"
+        "${_gh}/gh_qb_files.cpp"
+        "${_gh}/qb_script.cpp"
+        "${_gh}/hair_cloth.cpp"
+        "${_gh}/wtde_skin.cpp"
+        "${_gh}/xenos_tex.cpp"
+        "${_gh}/ska_v0.cpp"
+        # Custom > Songs: Clone Hero's and Rock Band's songs (ghwor-import songs).
+        "${_gh}/clonehero_import.cpp"
+        "${_gh}/rockband_import.cpp"
+        "${_gh}/vocal_chart.cpp"
+        "${_gh}/lip_sync.cpp"
+        "${_gh}/rb_face.cpp"
+        "${_gh}/rb_performance.cpp"
+        "${_gh}/backing_voices.cpp"
+        "${_gh}/stage_show.cpp"
+        "${_gh}/sng_file.cpp"
+        "${_gh}/playlists.cpp"
+        "${_gh}/drum_hits.cpp"
+        "${_gh}/drum_classify.cpp"
+        cli/ghwor-import/songs.cpp
+        cli/ghwor-import/launcher_shims.cpp
+        "${RECOMP_LAUNCHER_DIR}/thirdparty/meshoptimizer/allocator.cpp"
+        "${RECOMP_LAUNCHER_DIR}/thirdparty/meshoptimizer/simplifier.cpp")
+    target_include_directories(ghwor-import PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/launcher" "${RECOMP_LAUNCHER_DIR}"
+        "${_gh}" "${CMAKE_CURRENT_SOURCE_DIR}/src" "${CMAKE_CURRENT_SOURCE_DIR}/res"
+        "${RECOMP_LAUNCHER_DIR}/thirdparty/meshoptimizer" "${RECOMP_LAUNCHER_DIR}/thirdparty/stb"
+        "${REXSDK_DIR}/thirdparty/stb" "${REXSDK_DIR}/thirdparty/tomlplusplus")
+    target_compile_definitions(ghwor-import PRIVATE NOMINMAX
+        GHWOR_DEFAULT_GAME_ROOT="${CMAKE_CURRENT_SOURCE_DIR}/assets")
+    # The Windows text functions the song importers call (UTF-8 and Windows-1252, Unicode normalization: utf8proc).
+    find_package(PkgConfig REQUIRED)
+    pkg_check_modules(UTF8PROC REQUIRED IMPORTED_TARGET libutf8proc)
+    target_compile_options(ghwor-import PRIVATE
+        "$<$<COMPILE_LANGUAGE:CXX>:SHELL:-include ${CMAKE_CURRENT_SOURCE_DIR}/cmake/posix_crt_compat.h>"
+        "$<$<COMPILE_LANGUAGE:CXX>:SHELL:-include ${CMAKE_CURRENT_SOURCE_DIR}/cmake/posix_win32_compat.h>")
+    target_link_libraries(ghwor-import PRIVATE recomp_launcher_audio PkgConfig::UTF8PROC)
+endif()
 # The launcher itself (Direct3D 11) and the launchers' shared profiles (the Windows shell) are Windows only: elsewhere
 # the game starts directly, its files in assets/ (extract-xiso), its settings in ghwor.toml.
 if(WIN32)
