@@ -8,6 +8,7 @@ generated/*
 
 # Build output
 out/
+out
 
 # RenderDoc captures and their analysis (recomp-tools' tools/renderdoc, RECOMP_CAPTURES)
 captures/
