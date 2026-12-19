@@ -136,8 +136,21 @@ endif()
 # The launcher inside GHWoRRecomp.exe too: the program opens it, and Play starts the game (--gxnova_play starts the game
 # at once; src/main.cpp, the launcher's gxnova.h). OFF: GHWoRRecomp.exe is the game alone.
 option(GHWOR_LAUNCHER_IN_GAME "GHWoRRecomp.exe opens the launcher" ON)
+include("${RECOMP_LAUNCHER_DIR}/RecompLauncher.cmake")
+# The audio files of the player's own songs (src/clonehero_audio.cpp; the launcher's audio_file.h): portable C++, on
+# every platform.
+recomp_launcher_audio()
+target_link_libraries(ghwor_common PRIVATE recomp_launcher_audio)
+if(NOT WIN32)
+    # _wfopen, _fseeki64 and _ftelli64 for the sources that call them (cmake/posix_crt_compat.h).
+    foreach(_target ghwor_common recomp_launcher_audio)
+        target_compile_options(${_target} PRIVATE
+            "$<$<COMPILE_LANGUAGE:CXX>:SHELL:-include ${CMAKE_CURRENT_SOURCE_DIR}/cmake/posix_crt_compat.h>")
+    endforeach()
+endif()
+# The launcher itself (Direct3D 11) and the launchers' shared profiles (the Windows shell) are Windows only: elsewhere
+# the game starts directly, its files in assets/ (extract-xiso), its settings in ghwor.toml.
 if(WIN32)
-    include("${RECOMP_LAUNCHER_DIR}/RecompLauncher.cmake")
     set(GHWOR_IN_GAME "")
     if(GHWOR_LAUNCHER_IN_GAME)
         set(GHWOR_IN_GAME IN_GAME ghwor)
@@ -154,9 +167,6 @@ if(WIN32)
     # The game reads which of the launchers' profiles it runs with (src/startup.cpp, ConfigureProfile).
     recomp_launcher_add_profiles(ghwor_common SDK_DIR "${REXSDK_DIR}")
     target_compile_definitions(ghwor_common PRIVATE GHWOR_WITH_PROFILES=1)
-    # The audio files of the player's own songs (src/clonehero_audio.cpp; the launcher's audio_file.h).
-    recomp_launcher_audio()
-    target_link_libraries(ghwor_common PRIVATE recomp_launcher_audio)
 endif()
 
 # Windows resources: file properties (res/version.h) and the icon, res/icon.ico, when it exists. The

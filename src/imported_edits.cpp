@@ -108,22 +108,31 @@ std::string PartName(uint32_t key) {
 
 // --- the game's script data as a host value, and back ---------------------------------------------------------------
 
+// A struct's component: (key, value). A struct of its own, not std::pair: Value holds a vector of them while it is still
+// incomplete, which std::vector allows but std::pair's traits do not (libstdc++ 16 rejects it).
+struct Value;
+struct Field;
 struct Value {
   uint8_t type = 0;
   uint32_t word = 0;                                // an integer, a float's bits, a name's or localized key
   std::vector<uint32_t> floats;                     // a pair's two, a vector's three (bits)
   std::string bytes;                                // a string
   std::u16string wide;                              // a wide string
-  std::vector<std::pair<uint32_t, Value>> fields;   // a struct's components (0: an unnamed one)
+  std::vector<Field> fields;   // a struct's components (0: an unnamed one)
   uint8_t element_type = 0;                         // an array's
   std::vector<Value> items;
+};
+
+struct Field {
+  uint32_t first = 0;
+  Value second;
 };
 
 bool ReadValue(const uint8_t* base, uint8_t type, uint32_t word, Value& v, int depth);
 std::string Canonical(const Value& v);
 
 // A struct's components as the game sees them: its own, then a base's where the struct has none of that name.
-bool ReadStruct(const uint8_t* base, uint32_t s, std::vector<std::pair<uint32_t, Value>>& fields, int depth) {
+bool ReadStruct(const uint8_t* base, uint32_t s, std::vector<Field>& fields, int depth) {
   if (depth > kMaxDepth) return false;
   if (!s) return true;
   std::vector<uint32_t> bases;
@@ -141,7 +150,7 @@ bool ReadStruct(const uint8_t* base, uint32_t s, std::vector<std::pair<uint32_t,
     fields.emplace_back(key, std::move(v));
   }
   for (uint32_t b : bases) {
-    std::vector<std::pair<uint32_t, Value>> more;
+    std::vector<Field> more;
     if (!ReadStruct(base, b, more, depth + 1)) return false;
     for (auto& f : more) {
       const bool have = std::any_of(fields.begin(), fields.end(), [&](const auto& g) {
@@ -634,7 +643,7 @@ bool WriteFile() {
 // `error` when a line cannot be read or there is no guest memory.
 uint32_t MakeAppearance(uint8_t* base, rex::kernel::ISystemHeap* memory, uint32_t built, const Entry& entry,
                         std::string& error) {
-  std::vector<std::pair<uint32_t, Value>> parts;
+  std::vector<Field> parts;
   std::vector<uint32_t> drop;
   uint32_t size = 64;
   for (const auto& [part, text] : entry.lines) {
